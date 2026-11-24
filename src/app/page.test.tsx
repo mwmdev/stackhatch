@@ -101,7 +101,9 @@ describe("LandingPage", () => {
     render(<LandingPage />);
 
     const slot = screen.getByTestId("hero-proof");
-    const video = within(slot).getByLabelText<HTMLVideoElement>("StackHatch in two and a half minutes");
+    const video = within(slot).getByLabelText<HTMLVideoElement>(
+      "StackHatch in two and a half minutes"
+    );
     expect(video.autoplay).toBe(false);
     expect(video).not.toHaveAttribute("controls");
     expect(play).not.toHaveBeenCalled();
@@ -114,12 +116,13 @@ describe("LandingPage", () => {
     play.mockRestore();
   });
 
-  it("names both starting points in the hero", () => {
+  it("names every starting point in the hero", () => {
     render(<LandingPage />);
 
     const hero = region("hero");
     expect(hero).toHaveTextContent("GitHub repository");
     expect(hero).not.toHaveTextContent("public GitHub repository");
+    expect(hero).toHaveTextContent("local folder");
     expect(hero).toHaveTextContent("Markdown brief");
     expect(hero).toHaveTextContent("editable architecture map");
   });

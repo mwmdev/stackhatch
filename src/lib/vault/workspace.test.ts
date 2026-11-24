@@ -30,6 +30,7 @@ describe("workspace vault facade", () => {
       name: "Local map",
       description: "# Requirements",
       canvasState: emptyCanvas,
+      localFolder: { name: "folder", excludedPaths: ["vendor"] },
     });
 
     expect(repository.saveProjectBundle).toHaveBeenCalledWith(
@@ -40,6 +41,7 @@ describe("workspace vault facade", () => {
           description: "# Requirements",
           repoUrl: null,
           canvasState: emptyCanvas,
+          localFolder: { name: "folder", excludedPaths: ["vendor"] },
           createdAt: 42,
           updatedAt: 42,
         },
@@ -103,6 +105,7 @@ describe("workspace vault facade", () => {
       description: null,
       repoUrl: null,
       canvasState: null,
+      localFolder: { name: "folder", excludedPaths: ["vendor"] },
       revision: 7,
       createdAt: 10,
       updatedAt: 20,
@@ -121,6 +124,7 @@ describe("workspace vault facade", () => {
           description: null,
           repoUrl: null,
           canvasState: emptyCanvas,
+          localFolder: { name: "folder", excludedPaths: ["vendor"] },
           createdAt: 10,
           updatedAt: 50,
         },
@@ -144,6 +148,7 @@ describe("workspace vault facade", () => {
       description: null,
       repoUrl: "https://github.com/example/map",
       canvasState: emptyCanvas,
+      localFolder: { name: "folder", excludedPaths: ["vendor"] },
       revision: 7,
       createdAt: 10,
       updatedAt: 20,
@@ -159,6 +164,7 @@ describe("workspace vault facade", () => {
           description: "System architecture",
           repoUrl: "https://github.com/example/map",
           canvasState: emptyCanvas,
+          localFolder: { name: "folder", excludedPaths: ["vendor"] },
           createdAt: 10,
           updatedAt: 50,
         },
@@ -174,6 +180,7 @@ describe("workspace vault facade", () => {
       description: null,
       repoUrl: null,
       canvasState: null,
+      localFolder: { name: "folder", excludedPaths: ["vendor"] },
       revision: 9,
       createdAt: 10,
       updatedAt: 40,
@@ -193,11 +200,47 @@ describe("workspace vault facade", () => {
           description: null,
           repoUrl: null,
           canvasState: emptyCanvas,
+          localFolder: { name: "folder", excludedPaths: ["vendor"] },
           createdAt: 10,
           updatedAt: 60,
         },
       },
       { expectedGeneration: "generation-1", expectedProjectRevision: 9 }
     );
+  });
+
+  it("updates the model while preserving other device preferences and skips unchanged selections", async () => {
+    const preferences = {
+      model: "anthropic:claude-sonnet-5",
+      theme: "dark" as const,
+      customSubtypes: {},
+      editorDisplay: {},
+      revision: 4,
+    };
+    const repository = repositoryMock({
+      getDevicePreferencesSnapshot: vi.fn().mockResolvedValue({
+        generation: "generation-1",
+        preferences,
+      }),
+      putDevicePreferences: vi.fn().mockResolvedValue(undefined),
+    });
+    const workspace = createWorkspaceVault(repository);
+    const selection = { provider: "openai" as const, model: "gpt-6.1-sol" };
+
+    expect(await workspace.selectAiModel(selection)).toEqual(selection);
+    expect(repository.putDevicePreferences).toHaveBeenCalledWith(
+      {
+        model: "openai:gpt-6.1-sol",
+        theme: preferences.theme,
+        customSubtypes: preferences.customSubtypes,
+        editorDisplay: preferences.editorDisplay,
+      },
+      { expectedGeneration: "generation-1", expectedRevision: 4 }
+    );
+
+    vi.mocked(repository.putDevicePreferences).mockClear();
+    const current = { provider: "anthropic" as const, model: "claude-sonnet-5" };
+    expect(await workspace.selectAiModel(current)).toEqual(current);
+    expect(repository.putDevicePreferences).not.toHaveBeenCalled();
   });
 });

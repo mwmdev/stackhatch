@@ -56,7 +56,6 @@ export function PublicFooter() {
   return (
     <footer className="public-footer ink-frame">
       <StackHatchLogo />
-      <p className="public-footer__tagline">Private by architecture. Open by default.</p>
       <nav aria-label="Footer navigation" className="public-footer__nav">
         <a
           href={SOURCE_URL}

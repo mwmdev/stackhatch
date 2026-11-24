@@ -8,6 +8,7 @@ import SettingsRow from "@/components/settings/SettingsRow";
 import Modal from "@/components/ui/Modal";
 import type { DeviceDataStore } from "@/lib/vault/clear";
 import type { VaultStorageStatus } from "@/lib/vault/storage-status";
+import { formatBytes } from "@/lib/format-bytes";
 
 export const CLEAR_DEVICE_CONFIRMATION = "CLEAR THIS DEVICE";
 
@@ -17,12 +18,8 @@ interface DeviceDataSettingsProps {
   onCleared?: () => void | Promise<void>;
 }
 
-function formatBytes(value: number | null) {
-  if (value === null) return "Unavailable";
-  if (value < 1024) return `${value} B`;
-  if (value < 1024 ** 2) return `${(value / 1024).toFixed(1)} KB`;
-  if (value < 1024 ** 3) return `${(value / 1024 ** 2).toFixed(1)} MB`;
-  return `${(value / 1024 ** 3).toFixed(1)} GB`;
+function formatStorageBytes(value: number | null) {
+  return value === null ? "Unavailable" : formatBytes(value);
 }
 
 export default function DeviceDataSettings({
@@ -98,8 +95,8 @@ export default function DeviceDataSettings({
   }
 
   const figures = [
-    ["Used", formatBytes(storageStatus.usage)],
-    ["Browser quota", formatBytes(storageStatus.quota)],
+    ["Used", formatStorageBytes(storageStatus.usage)],
+    ["Browser quota", formatStorageBytes(storageStatus.quota)],
     [
       "Durability",
       storageStatus.persisted === true

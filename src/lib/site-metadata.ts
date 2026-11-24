@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.stackhatch.io";
 
 const OG_IMAGE = {
-  url: "/screenshots/architecture-overview-og.png",
-  width: 1200,
-  height: 630,
-  alt: "StackHatch's own architecture as a map in the StackHatch editor, with the AI assistant reaching the Anthropic, OpenAI, Google Gemini and OpenRouter APIs",
+  url: "/screenshots/stackhatch-share.png",
+  width: 2400,
+  height: 1260,
+  alt: "StackHatch: Keep your architecture in view. Open source, local-first, no account.",
 };
 
 export function shareMetadata(

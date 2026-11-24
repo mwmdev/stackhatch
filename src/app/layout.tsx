@@ -42,6 +42,7 @@ export const metadata: Metadata = {
     template: "%s — StackHatch",
   },
   description: SITE_DESCRIPTION,
+  authors: [{ name: "Michael Wassmer" }],
   ...shareMetadata("Keep your architecture in view", SITE_DESCRIPTION),
   robots: { index: true, follow: true },
 };

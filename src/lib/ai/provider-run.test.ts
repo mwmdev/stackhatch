@@ -157,15 +157,41 @@ describe("browser provider-run coordinator", () => {
       requestId: "local-request",
     }));
     const initial = (await vault.getProjectBundle("project-1"))!;
-    await vault.saveProjectBundle({
-      project: { ...initial.project, repoUrl: "https://github.com/acme/app" },
-      provenance: {
-        projectId: "project-1", repositoryUrl: "https://github.com/acme/app",
-        commitSha: "old", scannedAt: 1, analysisStatus: "complete", warning: null, updatedAt: 1,
+    await vault.saveProjectBundle(
+      {
+        project: { ...initial.project, repoUrl: "https://github.com/acme/app" },
+        provenance: {
+          projectId: "project-1",
+          repositoryUrl: "https://github.com/acme/app",
+          commitSha: "old",
+          scannedAt: 1,
+          analysisStatus: "complete",
+          warning: null,
+          updatedAt: 1,
+        },
+        evidence: [
+          {
+            id: "old-evidence",
+            projectId: "project-1",
+            path: "README.md",
+            content: "old",
+            etag: null,
+            createdAt: 1,
+            updatedAt: 1,
+          },
+        ],
       },
-      evidence: [{ id: "old-evidence", projectId: "project-1", path: "README.md", content: "old", etag: null, createdAt: 1, updatedAt: 1 }],
-    }, { expectedGeneration: await vault.getGeneration(), expectedProjectRevision: initial.project.revision });
-    const coordinator = createProviderRunCoordinator({ repository: vault, keyManager: manager, ai, locks });
+      {
+        expectedGeneration: await vault.getGeneration(),
+        expectedProjectRevision: initial.project.revision,
+      }
+    );
+    const coordinator = createProviderRunCoordinator({
+      repository: vault,
+      keyManager: manager,
+      ai,
+      locks,
+    });
     const original = (await vault.getProjectBundle("project-1"))!;
     expect(original.provenance).not.toBeNull();
     const request = {
@@ -671,7 +697,13 @@ describe("browser provider-run coordinator", () => {
       files: [{ path: "src/api.ts", content: "export {};", truncated: false }],
       omitted: ["src/gone.ts"],
     }));
-    const repositorySource = { repositoryUrl: "https://github.com/acme/app", commitSha: "abc123", excludedPaths: ["web"], analysisStatus: "complete" as const, warning: null };
+    const repositorySource = {
+      repositoryUrl: "https://github.com/acme/app",
+      commitSha: "abc123",
+      excludedPaths: ["web"],
+      analysisStatus: "complete" as const,
+      warning: null,
+    };
     const coordinator = createProviderRunCoordinator({
       repository: vault,
       keyManager: keyManager(),
@@ -710,48 +742,103 @@ describe("browser provider-run coordinator", () => {
       code: "invalid_request",
     });
     expect(readFiles).toHaveBeenCalledTimes(1);
-
   });
 
-  it.each([false, true])("commits GitHub provenance only on success (failure: %s)", async (fail) => {
-    const vault = await repository(`github-commit-${fail}`);
-    const initial = (await vault.getProjectBundle("project-1"))!;
-    await vault.saveProjectBundle({
-      project: { ...initial.project, localFolder: { name: "old", excludedPaths: [] } },
-      provenance: { projectId: "project-1", repositoryUrl: "https://github.com/old/repo", commitSha: "old", scannedAt: 1, analysisStatus: "complete", warning: null, updatedAt: 1 },
-      evidence: [{ id: "old-evidence", projectId: "project-1", path: "README.md", content: "old source", etag: null, createdAt: 1, updatedAt: 1 }],
-    }, { expectedGeneration: await vault.getGeneration(), expectedProjectRevision: initial.project.revision });
-    const before = (await vault.getProjectBundle("project-1"))!;
-    const coordinator = createProviderRunCoordinator({
-      repository: vault, keyManager: keyManager(), locks,
-      ai: client(async () => {
-        if (fail) throw new Error("stream failed");
-        return { text: "Generated", message: "Generated", architecture: architecture(), requestId: "github" };
-      }),
-    });
-    const source = { repositoryUrl: "https://github.com/acme/app", commitSha: "abc123", excludedPaths: ["web"], analysisStatus: "complete" as const, warning: null };
-    const run = coordinator.run({ projectId: "project-1", kind: "repository-generation", prompt: "Map", repositorySource: source });
-    if (fail) {
-      await expect(run).rejects.toThrow();
-      const after = (await vault.getProjectBundle("project-1"))!;
-      expect(after.project).toEqual(before.project);
-      expect(after.provenance).toEqual(before.provenance);
-      expect(after.evidence).toEqual(before.evidence);
-    } else {
-      await run;
-      const after = (await vault.getProjectBundle("project-1"))!;
-      expect(after.project.repoUrl).toBe(source.repositoryUrl);
-      expect(after.project.localFolder).toBeUndefined();
-      expect(after.provenance).toMatchObject({ commitSha: "abc123", mapCommitSha: "abc123", excludedPaths: ["web"] });
-      expect(after.evidence).toEqual([]);
+  it.each([false, true])(
+    "commits GitHub provenance only on success (failure: %s)",
+    async (fail) => {
+      const vault = await repository(`github-commit-${fail}`);
+      const initial = (await vault.getProjectBundle("project-1"))!;
+      await vault.saveProjectBundle(
+        {
+          project: { ...initial.project, localFolder: { name: "old", excludedPaths: [] } },
+          provenance: {
+            projectId: "project-1",
+            repositoryUrl: "https://github.com/old/repo",
+            commitSha: "old",
+            scannedAt: 1,
+            analysisStatus: "complete",
+            warning: null,
+            updatedAt: 1,
+          },
+          evidence: [
+            {
+              id: "old-evidence",
+              projectId: "project-1",
+              path: "README.md",
+              content: "old source",
+              etag: null,
+              createdAt: 1,
+              updatedAt: 1,
+            },
+          ],
+        },
+        {
+          expectedGeneration: await vault.getGeneration(),
+          expectedProjectRevision: initial.project.revision,
+        }
+      );
+      const before = (await vault.getProjectBundle("project-1"))!;
+      const coordinator = createProviderRunCoordinator({
+        repository: vault,
+        keyManager: keyManager(),
+        locks,
+        ai: client(async () => {
+          if (fail) throw new Error("stream failed");
+          return {
+            text: "Generated",
+            message: "Generated",
+            architecture: architecture(),
+            requestId: "github",
+          };
+        }),
+      });
+      const source = {
+        repositoryUrl: "https://github.com/acme/app",
+        commitSha: "abc123",
+        excludedPaths: ["web"],
+        analysisStatus: "complete" as const,
+        warning: null,
+      };
+      const run = coordinator.run({
+        projectId: "project-1",
+        kind: "repository-generation",
+        prompt: "Map",
+        repositorySource: source,
+      });
+      if (fail) {
+        await expect(run).rejects.toThrow();
+        const after = (await vault.getProjectBundle("project-1"))!;
+        expect(after.project).toEqual(before.project);
+        expect(after.provenance).toEqual(before.provenance);
+        expect(after.evidence).toEqual(before.evidence);
+      } else {
+        await run;
+        const after = (await vault.getProjectBundle("project-1"))!;
+        expect(after.project.repoUrl).toBe(source.repositoryUrl);
+        expect(after.project.localFolder).toBeUndefined();
+        expect(after.provenance).toMatchObject({
+          commitSha: "abc123",
+          mapCommitSha: "abc123",
+          excludedPaths: ["web"],
+        });
+        expect(after.evidence).toEqual([]);
+      }
     }
-  });
+  );
 
   it("rejects repository generation without an approved source", async () => {
     const vault = await repository("missing-source");
     const ai = client(vi.fn());
-    const coordinator = createProviderRunCoordinator({ repository: vault, keyManager: keyManager(), ai, locks });
-    await expect(coordinator.run({ projectId: "project-1", kind: "repository-generation", prompt: "Map" })).rejects.toMatchObject({ code: "invalid_request" });
+    const coordinator = createProviderRunCoordinator({
+      repository: vault,
+      keyManager: keyManager(),
+      ai,
+      locks,
+    });
+    await expect(
+      coordinator.run({ projectId: "project-1", kind: "repository-generation", prompt: "Map" })
+    ).rejects.toMatchObject({ code: "invalid_request" });
     expect(ai.stream).not.toHaveBeenCalled();
   });
   it("resolves alternatives against the current saved node", async () => {

@@ -52,7 +52,7 @@ const AUDIENCES: readonly (Omit<Card, "description"> & { uses: readonly string[]
     icon: Briefcase,
     title: "Agencies",
     uses: [
-      "Map a client's codebase at kickoff",
+      "Map a client's codebase",
       "Turn a client brief into a proposed stack",
       "Hand over a diagram and a PRD",
     ],
@@ -72,9 +72,9 @@ const AUDIENCES: readonly (Omit<Card, "description"> & { uses: readonly string[]
 const FEATURES: readonly (Card & { size?: "lead" | "wide" })[] = [
   {
     icon: FolderGit2,
-    title: "Map a GitHub repository",
+    title: "Map your code",
     description:
-      "Paste a link. StackHatch reads the README, file tree, and key config files at the current commit, then drafts a map. Private repositories need a read-only token.",
+      "Paste a GitHub link or choose a local folder. Review the folders, estimated tokens and cost before StackHatch drafts the map.",
     size: "lead",
   },
   {
@@ -191,10 +191,10 @@ export default function LandingPage() {
                 <HeroLens />
                 <div className={styles.ledeText}>
                   <p>
-                    StackHatch turns a GitHub repository or a Markdown brief into an editable
-                    architecture map you can question, reshape, and export.
+                    StackHatch turns a GitHub repository, local folder, or Markdown brief into an
+                    editable architecture map you can question, reshape, and export.
                   </p>
-                  <p className={styles.terms}>Free · No account · Bring your own AI key</p>
+                  <p className={styles.terms}>Free · No account · Bring your own key</p>
                 </div>
                 <HeroStart />
               </div>

@@ -16,7 +16,12 @@ brief, or a GitHub repository, then edit the map, ask questions about it, and ex
 
 ## What you can do
 
-- **Start anywhere.** Blank canvas, a requirements file, or a public or private GitHub repository.
+- **Start anywhere.** Blank canvas, a requirements file, a public or private GitHub repository, or
+  a local folder in desktop Chromium.
+  For a local folder, choose folders at any depth and review an estimated token count and cost
+  before sending the selected source in one generation request. Known model context limits block
+  selections that are too large. Re-scan the folder to replace the map, or attach a component's
+  files to an Assistant message; those files are sent when you send the message.
 - **Edit the map.** Typed nodes, connections, notes, locking, and auto-layout.
 - **Ask and compare.** Chat about the architecture, explore alternatives, and generate a PRD.
 - **Export.** PNG, SVG, JSON, YAML, Markdown, and backups you can restore later.
@@ -32,6 +37,9 @@ Review them before making production decisions.
   from your browser, only when you ask. Your API key stays in session memory unless you choose to
   remember it on that device.
 - Backups never contain your keys.
+- Local-folder source is read for generation and not stored as a source index. Backups include the
+  folder name and unchecked paths, but not the source sent for generation; files explicitly sent in
+  Assistant messages are stored in the chat and included in backups.
 - Clearing site data removes your local maps, so export a backup of anything you want to keep.
 
 The full boundary is in the [privacy policy](https://www.stackhatch.io/privacy).

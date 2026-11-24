@@ -82,6 +82,19 @@ describe("AllMapsPage", () => {
     expect(push).toHaveBeenCalledWith("/project/#older");
   });
 
+  it("labels maps generated from a local folder", async () => {
+    render(
+      <AllMapsPage
+        vault={makeVault({
+          listProjects: vi.fn().mockResolvedValue([
+            { ...projects[0], localFolder: { name: "dysl", excludedPaths: [] } },
+          ]),
+        })}
+      />
+    );
+    expect(await screen.findByText("Local folder map")).toBeVisible();
+  });
+
   it("offers a new map and the backup picker when the device has no maps", async () => {
     const pick = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => undefined);
     render(<AllMapsPage vault={makeVault({ listProjects: vi.fn().mockResolvedValue([]) })} />);

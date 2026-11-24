@@ -1739,11 +1739,6 @@
     font-size: 0.875rem;
   }
 
-  .public-footer__tagline {
-    margin: 0;
-    color: var(--frame-muted);
-  }
-
   .public-footer__nav {
     display: flex;
     flex-wrap: wrap;

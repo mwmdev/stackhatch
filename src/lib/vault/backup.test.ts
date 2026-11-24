@@ -189,21 +189,28 @@ describe("StackHatch backups", () => {
     payload.projects[0].provenance.excludedPaths = ["web"];
     const prepared = await prepareBackupImport(target, await envelope(payload));
     await prepared.commit();
-    expect((await target.getProjectBundle("project-1"))?.provenance?.excludedPaths).toEqual(["web"]);
+    expect((await target.getProjectBundle("project-1"))?.provenance?.excludedPaths).toEqual([
+      "web",
+    ]);
   });
 
   it.each([
     { formatVersion: 2, excludedPaths: ["web"], message: "Unknown backup field: excludedPaths" },
     { formatVersion: 3, excludedPaths: ["../x"], message: "Invalid repository provenance" },
-  ])("rejects invalid provenance exclusions in format $formatVersion", async ({ formatVersion, excludedPaths, message }) => {
-    const source = await repository("repo-exclusions-invalid-source");
-    const target = await repository("repo-exclusions-invalid-target");
-    await seed(source);
-    const exported = JSON.parse(await exportProjectBackup(source, "project-1"));
-    const payload = JSON.parse(exported.payload);
-    payload.projects[0].provenance.excludedPaths = excludedPaths;
-    await expect(prepareBackupImport(target, await envelope(payload, { formatVersion }))).rejects.toThrow(message);
-  });
+  ])(
+    "rejects invalid provenance exclusions in format $formatVersion",
+    async ({ formatVersion, excludedPaths, message }) => {
+      const source = await repository("repo-exclusions-invalid-source");
+      const target = await repository("repo-exclusions-invalid-target");
+      await seed(source);
+      const exported = JSON.parse(await exportProjectBackup(source, "project-1"));
+      const payload = JSON.parse(exported.payload);
+      payload.projects[0].provenance.excludedPaths = excludedPaths;
+      await expect(
+        prepareBackupImport(target, await envelope(payload, { formatVersion }))
+      ).rejects.toThrow(message);
+    }
+  );
 
   it.each(["project", "vault"] as const)(
     "round-trips exclusions with trailing whitespace through a %s backup",

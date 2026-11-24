@@ -43,7 +43,9 @@ describe("PrivacyPage", () => {
     expect(screen.getByText(/Public repositories need no token/)).toBeInTheDocument();
     expect(screen.getByText(/sends it only to api\.github\.com/)).toBeInTheDocument();
     expect(screen.getByText(/never sent to an AI provider/)).toBeInTheDocument();
-    expect(screen.getByText(/included in map and device backups/)).toBeInTheDocument();
+    expect(screen.getByText(/that attachment is stored in the chat/)).toHaveTextContent(
+      /included in map and device backups/
+    );
     expect(
       screen.getByText(/backups of private-repository maps as confidential/)
     ).toBeInTheDocument();

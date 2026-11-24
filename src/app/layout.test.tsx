@@ -9,15 +9,11 @@ vi.mock("next/font/google", () => ({
 import { metadata } from "./layout";
 
 describe("RootLayout metadata", () => {
-  it("truthfully labels the StackHatch self-architecture Open Graph image", () => {
+  it("shares a centred 2400x1260 image and names the author", () => {
     expect(metadata.openGraph).toMatchObject({
-      images: [
-        {
-          url: "/screenshots/architecture-overview-og.png",
-          alt: "StackHatch's own architecture as a map in the StackHatch editor, with the AI assistant reaching the Anthropic, OpenAI, Google Gemini and OpenRouter APIs",
-        },
-      ],
+      images: [{ url: "/screenshots/stackhatch-share.png", width: 2400, height: 1260 }],
     });
+    expect(metadata.authors).toEqual([{ name: "Michael Wassmer" }]);
   });
 
   it("describes the editable, local-first product contract", () => {

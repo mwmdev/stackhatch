@@ -3,7 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FolderOpen, GitBranch, MoreHorizontal, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import {
+  FolderCode,
+  FolderOpen,
+  GitBranch,
+  MoreHorizontal,
+  Pencil,
+  RefreshCw,
+  Trash2,
+} from "lucide-react";
 import BackupRestorePanel, {
   exportBrowserBackup,
   type PreparedDeviceBackup,
@@ -320,6 +328,11 @@ export default function AllMapsPage({
                       <span className="inline-flex items-center gap-2 whitespace-nowrap">
                         <GitBranch className="size-[15px]" aria-hidden="true" />
                         Repository map
+                      </span>
+                    ) : project.localFolder ? (
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                        <FolderCode className="size-[15px]" aria-hidden="true" />
+                        Local folder map
                       </span>
                     ) : null}
                     <span className="whitespace-nowrap">
