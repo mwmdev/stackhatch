@@ -14,14 +14,18 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <PublicPageShell title="Terms of Use" description="Effective October 1, 2026">
-      <nav aria-label="Legal pages" className={styles.pageNav}>
-        <Link href="/privacy">Privacy</Link>
-        <Link href="/terms" aria-current="page">
-          Terms
-        </Link>
-      </nav>
-
+    <PublicPageShell
+      title="Terms of Use"
+      description="Effective October 1, 2026"
+      index={
+        <nav aria-label="Legal pages" className={styles.pageNav}>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms" aria-current="page">
+            Terms
+          </Link>
+        </nav>
+      }
+    >
       <article className={styles.legal}>
         <section>
           <h2 className="type-section">Using StackHatch</h2>

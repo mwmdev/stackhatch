@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { mockGitHub } from "./helpers/sse-mock";
+import { mockGitHub, trackExternalRequests } from "./helpers/sse-mock";
 
 test("the landing page accurately explains the working product and trust boundary", async ({
   page,
@@ -76,4 +76,38 @@ test("help, privacy, and terms agree on a community-supported local-first app", 
   await expect(
     page.getByText(/browser connects directly to GitHub or your chosen AI provider/)
   ).toBeVisible();
+});
+
+test("the landing sandbox runs the live canvas engine and simulated AI with zero external requests", async ({
+  page,
+}) => {
+  const externalRequests = trackExternalRequests(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+
+  const sandbox = page.getByTestId("landing-sandbox");
+  await sandbox.scrollIntoViewIfNeeded();
+  await expect(sandbox.getByTestId("stack-node-api")).toBeVisible();
+
+  // Select a node and swap a simulated alternative live on the canvas.
+  await sandbox.getByTestId("stack-node-auth").click();
+  const detail = sandbox.getByTestId("node-detail-panel");
+  await expect(detail).toBeVisible();
+  await detail.getByRole("button", { name: "Swap" }).first().click();
+  await expect(sandbox.getByTestId("stack-node-auth")).toContainText("Keycloak · Self-hosted");
+
+  // Create a manual node via the real Add node rail menu.
+  await sandbox.getByTestId("add-node-button").click();
+  await sandbox.getByTestId("category-data").click();
+  await sandbox.getByTestId("subtype-cache").click();
+  await expect(detail.getByLabel("Node name")).toHaveValue("Cache");
+
+  // Query the simulated assistant and verify it reflects the live edited map.
+  await sandbox.getByRole("tab", { name: /Ask the map/ }).click();
+  const askPanel = sandbox.getByTestId("sandbox-ask-panel");
+  await askPanel.getByRole("button", { name: "Summarize the current map" }).click();
+  await expect(askPanel).toContainText("6 components");
+  await expect(askPanel).toContainText("Cache");
+
+  expect(externalRequests).toEqual([]);
 });

@@ -24,20 +24,28 @@ vi.mock("next-themes", () => ({
 }));
 vi.mock("@/components/projects/SourceReviewDialog", () => ({
   default: ({ onApprove, onCancel, source }: SourceReviewDialogProps) => (
-    <div role="dialog" aria-label={source.kind === "local" ? "Local folder" : "GitHub repository review"} data-source={source.kind}>
+    <div
+      role="dialog"
+      aria-label={source.kind === "local" ? "Local folder" : "GitHub repository review"}
+      data-source={source.kind}
+    >
       <button onClick={onCancel}>Cancel folder</button>
       <button
         onClick={() =>
           onApprove({
-            name: source.kind === "local" ? source.handle.name : source.repositoryUrl.split("/").pop()!,
+            name:
+              source.kind === "local" ? source.handle.name : source.repositoryUrl.split("/").pop()!,
             excludedPaths: ["engine"],
-            repository: source.kind === "github" ? {
-              repositoryUrl: source.repositoryUrl,
-              commitSha: "abc123",
-              excludedPaths: ["engine"],
-              analysisStatus: "complete",
-              warning: null,
-            } : null,
+            repository:
+              source.kind === "github"
+                ? {
+                    repositoryUrl: source.repositoryUrl,
+                    commitSha: "abc123",
+                    excludedPaths: ["engine"],
+                    analysisStatus: "complete",
+                    warning: null,
+                  }
+                : null,
             generation: {
               summary: "Generate fixture",
               context: "source text",
@@ -135,8 +143,13 @@ describe("ProjectStartWorkspace", () => {
 
     expect(screen.getByRole("button", { name: "Create blank map" })).toBeInTheDocument();
     expect(screen.getByLabelText("Choose .md or .txt file")).toBeInTheDocument();
-    expect(screen.getByLabelText("GitHub repository")).toBeInTheDocument();
+    expect(screen.getByLabelText("GitHub repository")).toHaveAttribute(
+      "placeholder",
+      "owner/repo or GitHub URL"
+    );
     expect(screen.getByRole("button", { name: "Choose local folder" })).toBeInTheDocument();
+    expect(screen.getByText("No key needed")).toBeInTheDocument();
+    expect(screen.getAllByText("Uses AI key")).toHaveLength(3);
     expect(screen.queryByText("Start from a worked example")).not.toBeInTheDocument();
     expect(screen.queryByText("Or bring your own")).not.toBeInTheDocument();
     expect(
@@ -194,14 +207,19 @@ describe("ProjectStartWorkspace", () => {
       target: { value: "acme/api" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Map repository" }));
-    expect(await screen.findByRole("dialog", { name: "GitHub repository review" })).toHaveAttribute("data-source", "github");
+    expect(await screen.findByRole("dialog", { name: "GitHub repository review" })).toHaveAttribute(
+      "data-source",
+      "github"
+    );
     expect(vault.createProject).not.toHaveBeenCalled();
   });
 
   it("opens a repository picked on the landing page", async () => {
     setPickedRepository("acme/app");
     await renderWorkspace();
-    expect(await screen.findByRole("dialog", { name: "GitHub repository review" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("dialog", { name: "GitHub repository review" })
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("GitHub repository")).toHaveValue("acme/app");
   });
 
@@ -237,7 +255,9 @@ describe("ProjectStartWorkspace", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: /Remember on this device/ }));
     fireEvent.click(screen.getByRole("button", { name: "Map repository" }));
 
-    expect(await screen.findByRole("dialog", { name: "GitHub repository review" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("dialog", { name: "GitHub repository review" })
+    ).toBeInTheDocument();
     expect(manager.rememberKey).toHaveBeenCalledWith("github", "github_pat_private");
     expect(vault.createProject).not.toHaveBeenCalled();
   });

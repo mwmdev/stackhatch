@@ -131,6 +131,7 @@ describe("LandingPage", () => {
     render(<LandingPage />);
 
     const privacy = region("privacy");
+    expect(within(privacy).getByRole("region", { name: /Network boundary/ })).toBeInTheDocument();
     expect(
       within(privacy)
         .getAllByRole("heading", { level: 3 })
@@ -145,7 +146,19 @@ describe("LandingPage", () => {
     );
   });
 
+  it("embeds the interactive sandbox inside the features section", () => {
+    render(<LandingPage />);
+
+    const features = region("features");
+    expect(within(features).getByTestId("landing-sandbox")).toBeInTheDocument();
+    expect(within(features).getByRole("link", { name: "Open full workspace" })).toHaveAttribute(
+      "href",
+      "/project/new"
+    );
+  });
+
   it("closes with the conversion under its own heading", () => {
+    push.mockClear();
     render(<LandingPage />);
 
     const closing = region("final-cta");
@@ -159,6 +172,14 @@ describe("LandingPage", () => {
       "href",
       "/project/new"
     );
+    expect(
+      within(closing).getByRole("link", { name: "Read the privacy boundary" })
+    ).toHaveAttribute("href", "/privacy");
+
+    const closingInput = within(closing).getByRole("textbox", { name: "Repository to map" });
+    fireEvent.change(closingInput, { target: { value: "mwmdev/stackhatch" } });
+    fireEvent.click(within(closing).getByRole("button", { name: "Map repository" }));
+    expect(push).toHaveBeenCalledWith("/project/new?mode=repository#repo=mwmdev%2Fstackhatch");
   });
 
   it("keeps the public navigation and footer destinations", () => {
@@ -174,10 +195,7 @@ describe("LandingPage", () => {
     ).toBeInTheDocument();
 
     const footer = screen.getByRole("navigation", { name: "Footer navigation" });
-    expect(within(footer).getByRole("link", { name: "Support" })).toHaveAttribute(
-      "href",
-      "/support"
-    );
+    expect(within(footer).getByRole("link", { name: "Help" })).toHaveAttribute("href", "/support");
     expect(within(footer).getByRole("link", { name: "Privacy" })).toHaveAttribute(
       "href",
       "/privacy"

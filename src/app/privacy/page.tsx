@@ -15,14 +15,18 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <PublicPageShell title="Privacy Policy" description="Effective October 1, 2026">
-      <nav aria-label="Legal pages" className={styles.pageNav}>
-        <Link href="/privacy" aria-current="page">
-          Privacy
-        </Link>
-        <Link href="/terms">Terms</Link>
-      </nav>
-
+    <PublicPageShell
+      title="Privacy Policy"
+      description="Effective October 1, 2026"
+      index={
+        <nav aria-label="Legal pages" className={styles.pageNav}>
+          <Link href="/privacy" aria-current="page">
+            Privacy
+          </Link>
+          <Link href="/terms">Terms</Link>
+        </nav>
+      }
+    >
       <article className={styles.legal}>
         <section>
           <h2 className="type-section">The short version</h2>

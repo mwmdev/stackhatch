@@ -148,10 +148,10 @@ export function LensProvider({ children }: { children: ReactNode }) {
           obstacles.push(text);
           headY = text.top + text.height / 2;
         }
-        section?.querySelectorAll("a.btn").forEach((a) => {
-          const button = toPage(a.getBoundingClientRect());
-          button.top -= revealOffset(a);
-          obstacles.push(button);
+        section?.querySelectorAll("a.btn, form").forEach((el) => {
+          const boxEl = toPage(el.getBoundingClientRect());
+          boxEl.top -= revealOffset(el);
+          obstacles.push(boxEl);
         });
         next.bands[key] = { box, headY, obstacles };
       }

@@ -77,15 +77,18 @@ const TOPICS = [
 
 export default function SupportPage() {
   return (
-    <PublicPageShell title="Help">
-      <nav aria-label="Help topics" className={styles.pageNav}>
-        {TOPICS.map((item) => (
-          <a key={item.id} href={`#${item.id}`}>
-            {item.title}
-          </a>
-        ))}
-      </nav>
-
+    <PublicPageShell
+      title="Help"
+      index={
+        <nav aria-label="Help topics" className={styles.pageNav}>
+          {TOPICS.map((item) => (
+            <a key={item.id} href={`#${item.id}`}>
+              {item.title}
+            </a>
+          ))}
+        </nav>
+      }
+    >
       <div className={styles.sections}>
         <section aria-labelledby="getting-started">
           <div className={styles.sectionHead}>

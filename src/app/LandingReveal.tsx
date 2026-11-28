@@ -18,13 +18,13 @@ export default function LandingReveal() {
     if (waiting.length === 0) return;
     // A heading waits fully clipped, and the browser counts a fully clipped target as never
     // intersecting, so a heading is watched through the block that follows it.
-    const watched = new Map<Element, HTMLElement>();
+    const watched = new Map<Element, HTMLElement[]>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const el = watched.get(entry.target);
-          if (!entry.isIntersecting || !el) continue;
-          el.dataset.reveal = "shown";
+          const targets = watched.get(entry.target);
+          if (!entry.isIntersecting || !targets) continue;
+          for (const el of targets) el.dataset.reveal = "shown";
           watched.delete(entry.target);
           observer.unobserve(entry.target);
         }
@@ -34,7 +34,9 @@ export default function LandingReveal() {
     for (const el of waiting) {
       const trigger = el.matches("h2") ? (el.nextElementSibling ?? el) : el;
       el.dataset.reveal = "pending";
-      watched.set(trigger, el);
+      const list = watched.get(trigger) ?? [];
+      list.push(el);
+      watched.set(trigger, list);
       observer.observe(trigger);
     }
     return () => {

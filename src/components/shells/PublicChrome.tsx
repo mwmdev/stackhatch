@@ -66,7 +66,7 @@ export function PublicFooter() {
         >
           <GitHubMark />
         </a>
-        <Link href="/support">Support</Link>
+        <Link href="/support">Help</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
       </nav>

@@ -21,7 +21,9 @@ import { PublicBar, PublicFooter } from "@/components/shells/PublicChrome";
 import HeroBackdrop from "./HeroBackdrop";
 import { HeroLens, LensLayer, LensOverlay, LensProvider } from "./LandingLens";
 import BackToTop from "./BackToTop";
+import ClosingStart from "./ClosingStart";
 import LandingReveal from "./LandingReveal";
+import LandingSandbox from "./LandingSandbox";
 import HeroStart from "./HeroStart";
 import HeroTour from "./HeroTour";
 import styles from "./landing.module.css";
@@ -238,6 +240,7 @@ export default function LandingPage() {
             <h2 id="features-heading" className="type-display" data-reveal="">
               Features
             </h2>
+            <LandingSandbox />
             <ul className={styles.mosaic}>
               {FEATURES.map(({ description, icon, size, title }) => (
                 <li
@@ -266,6 +269,47 @@ export default function LandingPage() {
             <h2 id="privacy-heading" className="type-display" data-reveal="">
               Your maps stay yours
             </h2>
+            <div
+              className={styles.boundaryDiagram}
+              role="region"
+              aria-label="Network boundary: your browser stores maps locally and talks directly to GitHub or your chosen AI provider"
+              data-reveal=""
+            >
+              <div className={styles.boundaryNode}>
+                <span className={`${styles.boundaryTag} ${styles.boundaryTagClient} type-tag`}>
+                  Your browser
+                </span>
+                <p className="type-subhead">Local IndexedDB vault</p>
+                <p className={styles.boundaryNote}>
+                  Maps, chat history, settings, and session keys stay on this device.
+                </p>
+              </div>
+              <div className={styles.boundaryBridge}>
+                <p className={styles.boundaryFlow}>
+                  <span className={styles.boundaryLine} aria-hidden="true" />
+                  <span>Direct HTTPS (CSP-enforced)</span>
+                  <span className={styles.boundaryArrow} aria-hidden="true">
+                    →
+                  </span>
+                </p>
+                <p className={styles.boundaryBypass}>
+                  StackHatch host: static files only · never in the request path
+                </p>
+              </div>
+              <div className={styles.boundaryNode}>
+                <span className={`${styles.boundaryTag} ${styles.boundaryTagExternal} type-tag`}>
+                  Only when you act
+                </span>
+                <p className="type-subhead">GitHub &amp; your AI provider</p>
+                <ul className={styles.boundaryProviders} aria-label="Allowed external endpoints">
+                  <li>api.github.com</li>
+                  <li>Anthropic</li>
+                  <li>OpenAI</li>
+                  <li>Google Gemini</li>
+                  <li>OpenRouter</li>
+                </ul>
+              </div>
+            </div>
             <ul className={`${styles.columns} ${styles.privacy}`}>
               {PRIVACY.map(({ description, icon, title }) => (
                 <li key={title} className={styles.column} data-reveal="">
@@ -292,12 +336,12 @@ export default function LandingPage() {
             data-reveal=""
           >
             <LensLayer band="closing" />
-            <h2 id="final-cta-heading" className="type-display">
-              Make the next architecture decision visible
-            </h2>
-            <Link href="/project/new" className="btn btn--primary btn--lg">
-              Start a map
-            </Link>
+            <div className={styles.closingGrid}>
+              <h2 id="final-cta-heading" className="type-display">
+                Make the next architecture decision visible
+              </h2>
+              <ClosingStart />
+            </div>
           </section>
           <LensOverlay />
           <LandingReveal />

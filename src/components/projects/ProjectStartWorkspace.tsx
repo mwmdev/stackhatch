@@ -498,21 +498,17 @@ export default function ProjectStartWorkspace({
           <>
             <div className="grid lg:grid-cols-4 lg:grid-rows-[auto_auto_auto_auto_1fr]">
               <div className={optionClass}>
-                <Scan
-                  className="mb-[22px] size-[34px] text-ink2"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
+                <div className="mb-[22px] flex items-center justify-between gap-2">
+                  <Scan className="size-[34px] text-ink2" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="type-tag rounded-tag border border-rule-strong bg-bg px-2 py-1 text-ink">
+                    No key needed
+                  </span>
+                </div>
                 <h3 className="type-option-title m-0">Blank canvas</h3>
                 <p className="mt-2.5 max-w-[320px] text-[14.5px] text-ink2">
                   Shape the architecture yourself, or with the assistant.
                 </p>
-                <UseCases
-                  items={[
-                    "Brainstorming ideas",
-                    "Starting a project from scratch",
-                  ]}
-                />
+                <UseCases items={["Brainstorming ideas", "Starting a project from scratch"]} />
                 <div className="mt-auto flex flex-col gap-2.5 pt-[26px]">
                   <button
                     type="button"
@@ -527,11 +523,16 @@ export default function ProjectStartWorkspace({
               </div>
 
               <div className={optionClass}>
-                <FileText
-                  className="mb-[22px] size-[34px] text-ink2"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
+                <div className="mb-[22px] flex items-center justify-between gap-2">
+                  <FileText
+                    className="size-[34px] text-ink2"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span className="type-tag rounded-tag border border-primary bg-paper px-2 py-1 text-ink">
+                    Uses AI key
+                  </span>
+                </div>
                 <h3 className="type-option-title m-0">Requirements file</h3>
                 <p className="mt-2.5 max-w-[320px] text-[14.5px] text-ink2">
                   A Markdown or text brief. Its first heading names the map.
@@ -558,11 +559,16 @@ export default function ProjectStartWorkspace({
               </div>
 
               <form onSubmit={handleRepositorySubmit} className={optionClass}>
-                <GitBranch
-                  className="mb-[22px] size-[34px] text-ink2"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
+                <div className="mb-[22px] flex items-center justify-between gap-2">
+                  <GitBranch
+                    className="size-[34px] text-ink2"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span className="type-tag rounded-tag border border-primary bg-paper px-2 py-1 text-ink">
+                    Uses AI key
+                  </span>
+                </div>
                 <label htmlFor="new-project-repository" className="type-option-title block">
                   GitHub repository
                 </label>
@@ -588,7 +594,7 @@ export default function ProjectStartWorkspace({
                       spellCheck={false}
                       value={repoUrl}
                       onChange={(event) => setRepoUrl(event.target.value)}
-                      placeholder="owner/repo or owner/repo/directory"
+                      placeholder="owner/repo or GitHub URL"
                       disabled={submitting}
                       aria-invalid={repositoryError ? true : undefined}
                       aria-describedby={
@@ -687,11 +693,16 @@ export default function ProjectStartWorkspace({
               </form>
 
               <div className={optionClass}>
-                <FolderCode
-                  className="mb-[22px] size-[34px] text-ink2"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
+                <div className="mb-[22px] flex items-center justify-between gap-2">
+                  <FolderCode
+                    className="size-[34px] text-ink2"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span className="type-tag rounded-tag border border-primary bg-paper px-2 py-1 text-ink">
+                    Uses AI key
+                  </span>
+                </div>
                 <h3 className="type-option-title m-0">Local folder</h3>
                 <p className="mt-2.5 max-w-[320px] text-[14.5px] text-ink2">
                   Sends the folders you choose to your AI provider, then drafts a map.
@@ -722,8 +733,13 @@ export default function ProjectStartWorkspace({
               </div>
             </div>
 
-            <div className="border-t-2 border-ink">
-              <div className="relative bg-paper px-5 pt-[22px] pb-[26px] lg:px-[34px]">
+            <div className="grid border-t-2 border-ink lg:grid-cols-4">
+              <div className="hidden items-start border-r border-rule py-[22px] pr-[34px] lg:flex">
+                <p className="type-small m-0 text-ink2">
+                  Drawing on a blank canvas works offline and never requires an AI key.
+                </p>
+              </div>
+              <div className="relative bg-paper px-5 pt-[22px] pb-[26px] lg:col-span-3 lg:px-[34px]">
                 {keyBracket}
                 {keyError}
                 {keyStatus.state === "absent" ? (

@@ -33,15 +33,24 @@ describe("PublicPageShell", () => {
     ).toBeInTheDocument();
 
     const footer = screen.getByRole("navigation", { name: "Footer navigation" });
-    expect(within(footer).getByRole("link", { name: "Support" })).toHaveAttribute(
-      "href",
-      "/support"
-    );
+    expect(within(footer).getByRole("link", { name: "Help" })).toHaveAttribute("href", "/support");
     expect(within(footer).getByRole("link", { name: "Privacy" })).toHaveAttribute(
       "href",
       "/privacy"
     );
     expect(within(footer).getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+  });
+
+  it("renders an optional sticky index landmark inside main", () => {
+    render(
+      <PublicPageShell title="Help" index={<nav aria-label="Help topics">Topics</nav>}>
+        <section>Guide</section>
+      </PublicPageShell>
+    );
+
+    const main = screen.getByRole("main");
+    expect(within(main).getByRole("navigation", { name: "Help topics" })).toBeInTheDocument();
+    expect(main).toHaveClass("public-shell__main--indexed");
   });
 });
 
